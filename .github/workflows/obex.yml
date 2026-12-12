@@ -1,0 +1,53 @@
+name: Obex
+
+on:
+  pull_request:
+    paths:
+      - "**/*.tf"
+      - "preflight.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  obex:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Terraform plan (no cloud credentials)
+        run: |
+          terraform init -backend=false -input=false
+          terraform plan -input=false -lock=false -out=plan.bin
+          terraform show -json plan.bin > plan.json
+
+      - name: Get Obex
+        uses: actions/checkout@v4
+        with:
+          repository: Shadab7621/Rack-It-Up
+          ref: main
+          path: obex-tool
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Obex
+        run: pip install -r obex-tool/requirements.txt
+
+      - name: Analyse and comment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PREFLIGHT_API_URL: ${{ vars.PREFLIGHT_API_URL }}
+          PREFLIGHT_DASHBOARD_URL: ${{ vars.PREFLIGHT_DASHBOARD_URL }}
+          PYTHONPATH: obex-tool
+        run: python obex-tool/action/post_pr_comment.py --plan plan.json --config preflight.yml --tf-dir .
