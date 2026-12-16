@@ -2,7 +2,7 @@ terraform {
   required_providers { aws = { source = "hashicorp/aws", version = "~> 5.0" } }
 }
 provider "aws" {
-  region                      = "us-east-1"
+  region                      = "ap-south-1"
   access_key                  = "dummy"
   secret_key                  = "dummy"
   skip_credentials_validation = true

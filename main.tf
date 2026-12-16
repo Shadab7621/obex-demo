@@ -4,10 +4,19 @@ resource "aws_instance" "worker" {
   metadata_options {
     http_tokens = "required"
   }
+  tags = {
+    owner = "platform"
+    env   = "prod"
+  }
 }
 
 resource "aws_ebs_volume" "cache" {
-  availability_zone = "us-east-1a"
+  availability_zone = "ap-south-1a"
   size              = 50
   type              = "gp3"
+  encrypted         = true
+  tags = {
+    owner = "platform"
+    env   = "prod"
+  }
 }
