@@ -58,7 +58,10 @@ resource "aws_iam_role_policy" "admin" {
     Version = "2012-10-17"
     Statement = [{
       Effect   = "Allow"
-      Action   = "*"
+      Action   = [
+        "s3:GetObject",
+        "s3:PutObject"
+      ]
       Resource = "*"
     }]
   })
@@ -74,6 +77,9 @@ resource "aws_instance" "app" {
   instance_type          = "t3.micro"
   iam_instance_profile   = aws_iam_instance_profile.app.name
   vpc_security_group_ids = [aws_security_group.web.id]
+  metadata_options {
+    http_tokens = "required"
+  }
 }
 
 resource "aws_db_instance" "users" {
@@ -81,5 +87,5 @@ resource "aws_db_instance" "users" {
   engine              = "postgres"
   instance_class      = "db.t3.micro"
   publicly_accessible = false
-  storage_encrypted   = false
+  storage_encrypted   = true
 }
